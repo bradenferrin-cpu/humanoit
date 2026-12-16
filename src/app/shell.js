@@ -2,6 +2,7 @@ import {hasClothing} from '../clothing/visibility.js'
 import {presetPreview} from '../epic/package-reader.js'
 import {viewportProperties} from './viewport-properties.js'
 import {editorFrame,sections,tabs} from './frame.js'
+import {editorPanels} from './engine-capabilities.js'
 import {projectBar} from './nixie/project-bar.js'
 import {coffeeButton} from './nixie/coffee.js'
 import {isRigged,blocksRigEdit,lockMessage} from '../rig/schema.js'
@@ -21,20 +22,7 @@ import {crops} from '../studio/view.js'
 import {bodyParams,bodyBlend,customBody,surveyPanel} from './body-panel.js'
 import {partsPanel,posePanel,stylePanel} from './parts.js'
 import {headPanel} from './face-panel.js'
-export function pages(ctx){
-  const epic=ctx.s.engine==='epic'
-  return {
-    Body:epic?['Params','Sculpt','Blend','Measure']:['Params','Blend'],
-    Face:['Shape','Precision','Transform','Sculpt','Blend','Features','Expression','Measure'],
-    Eyes:['Iris','Optics','Shape','Motion','Presets'],
-    Hair:['Hairstyle','Brows & lashes'],
-    Hands:['Shape','Pose','Measure'],Feet:['Shape','Pose','Measure'],
-    Style:epic?['Skin','Makeup','Materials','Textures','Scene']:['Skin','Scene'],
-    Clothing:epic?['Outfit','Library']:['Outfit'],
-    Dynamics:['Load','Ring','Probe','Material'],Animation:['Library','Voice','Contacts','Bake'],
-    Pose:epic?['Preview','Posture','Motion','Skeleton','Rigging']:['Preview','Skeleton']
-  }
-}
+export const pages=ctx=>editorPanels(ctx.s.engine)
 export const thumbnail=(id,engine)=>engine==='epic'?presetPreview('epic-'+id):'./thumbs/'+engine+'-'+id+'.jpg'
 export const libraryOverlay=()=>matchMedia('(max-width:760px) and (orientation:landscape)').matches
 export function shell(ctx){

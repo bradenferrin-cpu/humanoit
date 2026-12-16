@@ -29,6 +29,7 @@ import {overlay} from './overlay.js'
 import {startPrecision} from './precision-panel.js'
 import {rangeDialog} from './range-report.js'
 import {shell,pages,libraryOverlay} from './shell.js'
+import {supportsEditorPanel} from './engine-capabilities.js'
 import {project} from './models.js'
 import {normalizeProject,lastSavedProject,rememberSavedProject,legacyDraft,listProjects,saveProject,saveOutfit,removeProject,saveAsset,readProject,labelOf,bundle,projectFilename} from './storage.js'
 import {bindRuntime,engineFor,stateFor} from './runtime.js'
@@ -47,7 +48,6 @@ const requestedFile=query.get('project')
 const params=requestedFile?new URLSearchParams([...query].filter(([key])=>['tab','tool','motion','precision'].includes(key))):query
 // Reload linked presets in this tab until Save or Open.
 const preview=!requestedFile&&history.state?.presetPreview
-const validTab=(tab,s)=>['Body','Style','Clothing','Pose'].includes(tab)||s.engine==='epic'&&['Face','Eyes','Hair','Hands','Feet','Dynamics','Animation'].includes(tab)
 const cropFor=tab=>({Face:'head',Eyes:'eyes',Hair:'head',Hands:'hands',Feet:'feet'})[tab]||'full'
 const ctx={
   measurements:measurementPreview(),
@@ -309,7 +309,7 @@ const ctx={
     await ctx.restoreAssets()
     ctx.origin=origin??resetPoint(state,ctx.saved.find(row=>row.id===id))
     if(fresh)ctx.origin.fresh=true
-    ctx.tab=validTab(tab||ctx.tab,state)?tab||ctx.tab:'Body'
+    ctx.tab=supportsEditorPanel(state.engine,tab||ctx.tab)?tab||ctx.tab:'Body'
     const list=pages(ctx)[ctx.tab]
     ctx.sub=list.includes(sub)?sub:list.includes(ctx.sub)?ctx.sub:list[0]
     if(ctx.showDental())await loadDental()
@@ -620,7 +620,7 @@ const ctx={
   },
   switchTab(id,preserve=false,sub){
     ctx.balance?.cancel()
-    if(!validTab(id,ctx.s))return
+    if(!supportsEditorPanel(ctx.s.engine,id))return
     if(id!=='Feet'||sub==='Measure')ctx.footLift.cancel()
     const lab=isLab(id),leaving=isLab(ctx.tab)
     if(lab&&leaving)preserve=true
